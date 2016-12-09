@@ -1,6 +1,6 @@
 # Spawnpoint's "Hello, World"
 
-This guide will show you how to write a simple program that uses the Bosswave Python bindings for communication and how to deploy this program so that it runs on a Spawnpoint instance.
+This guide will show you how to write a simple program that uses the Bosswave Python bindings and how to deploy this program so that it runs on a Spawnpoint instance.
 
 ## Installing the Python Bindings
 
@@ -49,7 +49,7 @@ Spawnpoint makes it easy to include parameter files in your containers, as discu
 ```python
 bw_client = Client()
 ```
-As soon as a new `Client` instance is initialized, it will attempt to connect to a Bosswave agent. Typically, this is specified by the `BW2_AGENT` environment variable, which is respected by the Python bindings unless `host_name` and `port` arguments are manually specified. If this environment variable is unset and no arguments are given, a `Client` will try to connect to an agent running on the host at port 28589.
+As soon as a new `Client` instance is initialized, it will attempt to connect to a Bosswave agent. Typically, this is specified by the `BW2_AGENT` environment variable, which is respected by the Python bindings unless `host_name` and `port` arguments are manually specified. If this environment variable is unset and no arguments are given, a `Client` will try to connect to an agent running on its same host at port 28589.
 
 The `BW2_AGENT` environment variable is automatically set in Spawnpoint containers, so you may safely omit any arguments when writing code to run on Spawnpoint.
 
@@ -99,3 +99,15 @@ memAlloc: 512M
 includedFiles: [counter.py, params.json]
 run: [python, counter.py, 50]
 ```
+
+* `entity` is the Bosswave entity that will be used within the deployed contained for all Bosswave operations. It is automatically set up as the `BW2_DEFAULT_ENTITY` within the container.
+
+* `image` is the Docker image that is used to instantiate the container. `jhkolb/spawnable-py:amd64` is an Ubuntu-based container with Python and the Bosswave Python bindings already installed and ready to use.
+
+* `cpuShares` specifies an allocation of host CPU resources for the container. Spawnpoint offers 1024 shares per host core, and will not accept new containers for deployment if the total allocation among all currently running containers exceeds its quota.
+
+* `memAlloc` specifies an allocation of host memory for the container. As with CPU shares, new containers are not deployed if the allocation cannot be satisfied.
+
+* `includedFiles` is a list of files on the host machine that will be included in the container. These are made available in the current working directory for the container's entry point.
+
+* `run` specifies the command that will be executed upon container startup. Here, we simply use the Python interpreter to run the `counter.py` file, which was copied from the host to the container due to the previous `includedFiles` directive.
