@@ -28,7 +28,7 @@ These three import statements are very common in Bosswave Python programs.
 
 1. `ponames` allows you to refer to payload object type identifiers via symbolic names rather than hard-coded constants. For example, a string payload object is identified in dotted form as type `64.0.1.0`, but this may be written as `ponames.PODFString` from Python programs. A complete reference of payload object types is available [here](https://github.com/immesys/bw2_pid).
 
-2. When constructing a message to publish or inspecting a received message, you will be interested in that message's payload objects, which are exposed as a sequence of `PayloadObject` instances. A `PayloadObject` has two attributes to describe its type in dotted and non-dotted form: respectively `type_dotted` and `type_num`. A third attribute, `contents`, exposes the raw data contained within the payload object.
+2. When constructing a message to publish or inspecting a received message, you will be interested in that message's payload objects, which are exposed as a sequence of `PayloadObject` instances. A `PayloadObject` has two attributes to describe its type in dotted and non-dotted form: respectively `type_dotted` and `type_num`. A third attribute, `contents`, exposes the raw data container within the payload object.
 
 3. The bw2python `Client` connects to a Bosswave agent on behalf of your program. It provides functions to perform all of the usual Bosswave operations like publishing, querying, and subscribing.
 
@@ -86,9 +86,7 @@ Note that only one of (1) or (2) is required. If both are specified, they should
 
 A `Client`'s `publish` function has many optional arguments, but the call seen here covers most use cases. The first argument is the Bosswave URI to publish to (in this case `dest_uri` is a parameter read in from an external file) and a sequence of payload objects to embed in the message.
 
-## Deploying on Spawnpoint
-
-### Writing a Driver Configuration File
+## Writing a Driver Configuration File
 
 Spawnpoint containers are described in simple YAML files that contain a sequence of key/value configuration pairs. Here is a YAML file that could be used with the counter driver example:
 ```yaml
@@ -111,3 +109,19 @@ run: [python, counter.py, 50]
 * `includedFiles` is a list of files on the host machine that will be included in the container. These are made available in the current working directory for the container's entry point.
 
 * `run` specifies the command that will be executed upon container startup. Here, we simply use the Python interpreter to run the `counter.py` file, which was copied from the host to the container due to the previous `includedFiles` directive.
+
+### Using Version Control
+
+Spawnpoint makes it easy to deploy code that is under version control and hosted on GitHub. A service configuration file may contain a `source` parameter specifying a repository URL. This repository will then be cloned when the container is initialized. All files and directories within the repository are placed in the container's working directory.
+
+As an example, to deploy a container with code from the [demosvc](https://github.com/jhkolb/demosvc) repository:
+```yaml
+entity: demo.ent
+image: jhkolb/spawnpoint:amd64
+source: git+http://github.com/jhkolb/demosvc
+build: [go get -d, go build -o demosvc]
+run: [./demosvc, 40]
+memAlloc: 512M
+cpuShares: 1024
+includedFiles: [params.yml]
+```
