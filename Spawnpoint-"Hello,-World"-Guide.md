@@ -63,3 +63,39 @@ In Spawnpoint, the `BW2_DEFAULT_ENTITY` variable automatically refers to the ent
 ```python
 bw_client.overrideAutoChainTo(True)
 ```
+This directs the client to automatically construct DOT chains for you. This should almost always be enabled, as it is here.
+
+### Publishing Messages
+```python
+for i in range(num_iters):
+    msg = "({}) {}".format(i, message)
+    po = PayloadObject(ponames.PODFString, None, msg)
+    bw_client.publish(dest_uri, payload_objects=(po,))
+    time.sleep(1)
+```
+
+First, you will need to construct the payload objects to send in your Bosswave message. The `PayloadObject` constructor has three arguments:
+
+1. The type of the PO, in dotted form.
+
+2. The type of the PO, as an integer.
+
+3. The contents of the PO.
+
+Note that only one of (1) or (2) is required. If both are specified, they should be consistent with one another. It is good practice to make use of the symbolic names available from the `ponames` module here.
+
+A `Client`'s `publish` function has many optional arguments, but the call seen here covers most use cases. The first argument is the Bosswave URI to publish to (in this case `dest_uri` is a parameter read in from an external file) and a sequence of payload objects to embed in the message.
+
+## Deploying on Spawnpoint
+
+### Writing a Driver Configuration File
+
+Spawnpoint containers are described in simple YAML files that contain a sequence of key/value configuration pairs. Here is a YAML file that could be used with the counter driver example:
+```yaml
+entity: counter.ent
+image: jhkolb/spawnable-py:amd64
+cpuShares: 256
+memAlloc: 512M
+includedFiles: [counter.py, params.json]
+run: [python, counter.py, 50]
+```
