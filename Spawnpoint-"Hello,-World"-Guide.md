@@ -1,4 +1,4 @@
-# Spawnpoint's "Hello, World"
+# Spawnpoint "Hello, World"
 
 This guide will show you how to write a simple program that uses the Bosswave Python bindings and how to deploy this program so that it runs on a Spawnpoint instance.
 
@@ -26,7 +26,7 @@ from bw2python.client import Client
 ```
 These three import statements are very common in Bosswave Python programs.
 
-1. `ponames` allows you to refer to payload object type identifiers via symbolic names rather than hard-coded constants. For example, a string payload object is identified in dotted form as type `64.0.1.0`, but this may be written as `ponames.PODFString` from Python programs. A complete reference of payload object types is available [here](https://github.com/immesys/bw2_pid).
+1. `ponames` allows you to refer to payload object type identifiers via symbolic names rather than hard-coded constants. For example, a string payload object is identified in dotted form as type `64.0.1.0`, but this may be written as `ponames.PODFString` from Python programs. A complete reference of payload object types is available [here](https://github.com/SoftwareDefinedBuildings/bw2python/blob/master/src/ponames.py).
 
 2. When constructing a message to publish or inspecting a received message, you will be interested in that message's payload objects, which are exposed as a sequence of `PayloadObject` instances. A `PayloadObject` has two attributes to describe its type in dotted and non-dotted form: respectively `type_dotted` and `type_num`. A third attribute, `contents`, exposes the raw data container within the payload object.
 
@@ -86,7 +86,7 @@ Note that only one of (1) or (2) is required. If both are specified, they should
 
 A `Client`'s `publish` function has many optional arguments, but the call seen here covers most use cases. The first argument is the Bosswave URI to publish to (in this case `dest_uri` is a parameter read in from an external file) and a sequence of payload objects to embed in the message.
 
-## Writing a Driver Configuration File
+## Writing a Configuration File
 
 Spawnpoint containers are described in simple YAML files that contain a sequence of key/value configuration pairs. Here is a YAML file that could be used with the counter driver example:
 ```yaml
@@ -124,4 +124,75 @@ run: [./demosvc, 40]
 memAlloc: 512M
 cpuShares: 1024
 includedFiles: [params.yml]
+```
+
+## Deploying on a Spawnpoint
+
+The `spawnctl` command line tool allows you to inspect spawnpoints and deploy containers. Pre-built `spawnctl` releases are available for the following platforms:
+
+  * [Mac OS (64-bit)](http://get.bw2.io/spawnctl/0.x/darwin/amd64/)
+  * [Linux (64-bit)](http://get.bw2.io/spawnctl/0.x/linux/amd64/)
+
+As an example, say we want to deploy our counter driver on a spawnpoint running at the Bosswave URI `example.ns/spawnpoint/alpha`.
+
+As a first step, we may want to perform a scan to verify that the spawnpoint is running and healthy.
+```
+$ spawnctl scan -u example.ns/spawnpoint
+Discovered 1 SpawnPoint(s):
+[alpha] seen 09 Dec 16 15:50 PST (4.92s) ago at <snip>
+  Available Memory: 16384 MB, Available Cpu Shares: 8192
+Metadata:
+  • lastalive: 2016-12-09 23:50:14.655474351 +0000 UTC
+  • arch: amd64
+Services:
+```
+
+Next, deploy your code to the spawnpoint using the `spawnctl` tool. The deploy operation involves three parameters:
+  * The Bosswave URI of the spawnpoint to deploy to
+  * The YAML configuration file for the container
+  * A unique name for the container
+
+No two containers running on the same spawnpoint may share a name.
+
+The Python counter driver could be deployed on the `example.ns/spawnpoint/alpha` spawnpoint like so:
+```
+$ spawnctl deploy -u example.ns/spawnpoint/alpha -c config.yml -n counter
+```
+
+This assumes we have the following files in the current working directory:
+  * `config.yml`: A YAML configuration file for the container
+  * `counter.py`: The Python source for the program to be executed within the container. This is referenced in the `includedFiles` parameter of `config.yml`.
+  * `params.json`: This defines instance-specific parameters for the driver and is also referenced in the `includedFiles` configuration parameter, meaning it will be copied into the container along with `counter.py`.
+
+Once the deploy process is started, `spawnctl` will tail the logs for the new service on the target spawnpoint until the user types `<CTRL>-c`. For example, the output might look like the following:
+```
+ Deployment complete, tailing log. Ctrl-C to quit.
+[12/09 16:26:41] alpha::counter > [INFO] Booting service
+[12/09 16:26:46] alpha::counter > [SUCCESS] Container (re)start successful
+...
+```
+
+## Verifying Functionality
+
+To check if the counter driver is running properly, we can subscribe to the Bosswave messages it emits. The easiest way to do this is using the `bw2` command line tool. Assuming the counter is publishing messages on `scratch.ns/counter/out`, we can subscribe as follows:
+```
+$ bw2 s scratch.ns/counter/out
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(0) Hello, World!
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(1) Hello, World!
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(2) Hello, World!
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(3) Hello, World!
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(4) Hello, World!
+Message from <snip>/counter/out:
+PO 64.0.1.0 len 17 (human readable) contents:
+(5) Hello, World!
 ```
