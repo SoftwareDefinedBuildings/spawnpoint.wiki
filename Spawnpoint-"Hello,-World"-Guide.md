@@ -16,7 +16,7 @@ Note that you may need to use `sudo` for this command. If you are trying to upda
 
 ## Writing a Simple Counter Driver
 
-An example Python driver is available [here](https://github.com/SoftwareDefinedBuildings/bw2python/blob/master/examples/counter.py). It increments a counter and publishes a Bosswave message once per second until the counter hits a user-specified limit. We'll go through the important parts of the code below.
+An example Python driver is available [here](https://github.com/SoftwareDefinedBuildings/bw2python/blob/master/examples/counter.py). It increments a counter and publishes a Bosswave message once per second until the counter hits a user-specified limit. The most important parts of the code are discussed below.
 
 ### Imports
 ```python
@@ -26,15 +26,15 @@ from bw2python.client import Client
 ```
 These three import statements are very common in Bosswave Python programs.
 
-1. `ponames` allows you to refer to payload object type identifiers via symbolic names rather than hard-coded constants. For example, a string payload object is identified in dotted form as type `64.0.1.0`, but this may be written as `ponames.PODFString` from Python programs. A complete reference of payload object types is available [here](https://github.com/SoftwareDefinedBuildings/bw2python/blob/master/src/ponames.py).
+1. In Bosswave, each payload object contains information about the format of its contents. `ponames` allows you to refer to these payload object type identifiers via symbolic names rather than hard-coded constants. For example, a string payload object is identified in dotted form as type `64.0.1.0`, but this may be written as `ponames.PODFString` from Python programs. A complete reference of payload object types is available [here](https://github.com/SoftwareDefinedBuildings/bw2python/blob/master/src/ponames.py).
 
-2. When constructing a message to publish or inspecting a received message, you will be interested in that message's payload objects, which are exposed as a sequence of `PayloadObject` instances. A `PayloadObject` has two attributes to describe its type in dotted and non-dotted form: respectively `type_dotted` and `type_num`. A third attribute, `contents`, exposes the raw data container within the payload object.
+2. A message's payload objects are exposed as a sequence of `PayloadObject` instances. A `PayloadObject` has two attributes to describe its type in dotted and non-dotted form: respectively `type_dotted` and `type_num`. A third attribute, `contents`, exposes the raw data contained within the payload object.
 
 3. The bw2python `Client` connects to a Bosswave agent on behalf of your program. It provides functions to perform all of the usual Bosswave operations like publishing, querying, and subscribing.
 
 ### Parameters
 
-We use external files to define parameters that are specific to individual instances of a given driver, such as IP addresses or polling intervals. In the counter driver, we read a JSON file to produce a dictionary of parameters specifying the URI to publish to and the message to publish upon incrementing the internal counter.
+Driver code commonly uses external files to define parameters that are specific to individual instances of that driver, such as IP addresses or polling intervals. The counter driver reads a JSON file to produce a dictionary of parameters specifying the URI to publish to and the message to publish upon incrementing the internal counter.
 ```python
 with open("params.json") as f:
     try:
@@ -84,7 +84,7 @@ First, you will need to construct the payload objects to send in your Bosswave m
 
 Note that only one of (1) or (2) is required. If both are specified, they should be consistent with one another. It is good practice to make use of the symbolic names available from the `ponames` module here.
 
-A `Client`'s `publish` function has many optional arguments, but the call seen here covers most use cases. The first argument is the Bosswave URI to publish to (in this case `dest_uri` is a parameter read in from an external file) and a sequence of payload objects to embed in the message.
+A `Client`'s `publish` function has many optional arguments, but the call seen here covers typical use cases. The first argument is the Bosswave URI to publish to (in this case `dest_uri` is a parameter read in from an external file) and a sequence of payload objects to embed in the message.
 
 ## Writing a Configuration File
 
@@ -98,7 +98,7 @@ includedFiles: [counter.py, params.json]
 run: [python, counter.py, 50]
 ```
 
-* `entity` is the Bosswave entity that will be used within the deployed contained for all Bosswave operations. It is automatically set up as the `BW2_DEFAULT_ENTITY` within the container.
+* `entity` is the Bosswave entity that will be used within the deployed container for all Bosswave operations. It is automatically set up as the `BW2_DEFAULT_ENTITY` environment variable within the container.
 
 * `image` is the Docker image that is used to instantiate the container. `jhkolb/spawnable-py:amd64` is an Ubuntu-based container with Python and the Bosswave Python bindings already installed and ready to use.
 
@@ -106,7 +106,7 @@ run: [python, counter.py, 50]
 
 * `memAlloc` specifies an allocation of host memory for the container. As with CPU shares, new containers are not deployed if the allocation cannot be satisfied.
 
-* `includedFiles` is a list of files on the host machine that will be included in the container. These are made available in the current working directory for the container's entry point.
+* `includedFiles` is a list of files on the host machine that will be included in the container. These are made available in the current working directory of the container's entry point command.
 
 * `run` specifies the command that will be executed upon container startup. Here, we simply use the Python interpreter to run the `counter.py` file, which was copied from the host to the container due to the previous `includedFiles` directive.
 
@@ -159,7 +159,7 @@ The Python counter driver could be deployed on the `example.ns/spawnpoint/alpha`
 $ spawnctl deploy -u example.ns/spawnpoint/alpha -c config.yml -n counter
 ```
 
-This assumes we have the following files in the current working directory:
+This assumes the following files are present in the current working directory:
   * `config.yml`: A YAML configuration file for the container
   * `counter.py`: The Python source for the program to be executed within the container. This is referenced in the `includedFiles` parameter of `config.yml`.
   * `params.json`: This defines instance-specific parameters for the driver and is also referenced in the `includedFiles` configuration parameter, meaning it will be copied into the container along with `counter.py`.
@@ -195,4 +195,7 @@ PO 64.0.1.0 len 17 (human readable) contents:
 Message from <snip>/counter/out:
 PO 64.0.1.0 len 17 (human readable) contents:
 (5) Hello, World!
+...
 ```
+
+This output indicates that the driver is successfully running on Spawnpoint and publishing Bosswave messages.
