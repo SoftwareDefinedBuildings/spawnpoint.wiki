@@ -1,4 +1,4 @@
-# Spawnpoint "Hello, World"
+# Using Python to Write a Spawnpoint Service
 
 This guide will show you how to write a simple program that uses the Bosswave Python bindings and how to deploy this program so that it runs on a Spawnpoint instance.
 
