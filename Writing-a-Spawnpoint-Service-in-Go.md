@@ -59,7 +59,7 @@ This loop repeatedly publishes messages to the Bosswave message bus. Here are th
 2. Call the Bosswave client's `PublishOrExit` function to send an outgoing message. If an error occurs, this function will terminate the program. There are variants of this function that allow the caller to explicitly handle errors if desired. The arguments to this function (collected into a single `struct`) are:
   * `URI`: The destination topic of the message. Here, that destination is specified in an external parameter file.
   * `AutoChain`: Set this to `true`.
-  * `PayloadObjects`: A Golang slice of `bw2.PayloadObject` instances. Here, we only have one PO, created from the `ouptut` string.
+  * `PayloadObjects`: A Golang slice of `bw2.PayloadObject` instances. Here, we only have one PO, created from the `output` string.
 3. Print out an informative message and sleep for 1 second before the next message is published.
 
 ## Writing a Configuration File
