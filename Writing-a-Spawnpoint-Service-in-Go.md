@@ -83,9 +83,9 @@ run: [./counter, 50]
 
 * `run` specifies the command that will be executed upon container startup. Here, we invoke the `counter` binary, which was copied from the host to the container due to the previous `includedFiles` directive, and give it a single argument, `50`, to specify the number of messages to publish.
 
-### Using Version Control
+### Cloning a Repository
 
-Spawnpoint makes it easy to deploy code that is under version control and hosted on GitHub. A service configuration file may contain a `source` parameter specifying a repository URL. This repository will then be cloned when the container is initialized. All files and directories within the repository are placed in the container's working directory.
+Spawnpoint makes it easy to deploy code that is under version control and hosted on GitHub. A service configuration file may contain a `source` parameter specifying a repository URL. This repository will then be cloned when the container is initialized. All files and directories within the repository are placed in the container's working directory. If you need to check out a specific branch or commit, this will need to be part of the commands specified in the `build` field.
 
 As an example, to deploy a container running the counter example using code from the [demosvc](https://github.com/jhkolb/demosvc) repository:
 ```yaml
@@ -105,7 +105,7 @@ The `spawnctl` command line tool allows you to scan for spawnpoints and deploy c
   * [Mac OS (64-bit)](http://get.bw2.io/spawnctl/1.x/darwin/amd64/)
   * [Linux (64-bit)](http://get.bw2.io/spawnctl/1.x/linux/amd64/)
 
-As an example, say we want to deploy our counter driver on a spawnpoint running at the Bosswave URI `example.ns/spawnpoint/alpha`.
+As an example, say we want to deploy our counter driver on a spawnpoint running at the Bosswave URI `oski/spawnpoint/beta`.
 
 As a first step, we may want to perform a scan to verify that the spawnpoint is running and healthy.
 ```
@@ -128,7 +128,7 @@ No two containers running on the same spawnpoint may share a name.
 
 The counter driver is deployed on the Spawnpoint based at `oski/spawnpoint/beta` like so:
 ```
-$ spawnctl deploy -u example.ns/spawnpoint/alpha -c config.yml -n counter
+$ spawnctl deploy -u oski/spawnpoint/beta -c config.yml -n counter
 ```
 
 This assumes the following files are present in the current working directory:
